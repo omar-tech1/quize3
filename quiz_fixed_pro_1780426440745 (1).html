@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اختبار شبكات الحاسب الآلي والمؤسسات التعليمية</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-base:       #080f1e;
+    --bg-card:       #0f1a2e;
+    --bg-surface:    #162035;
+    --bg-hover:      #1c2a44;
+    --accent:        #22d3a0;
+    --accent-dim:    #16a87e;
+    --accent-glow:   rgba(34,211,160,0.15);
+    --red:           #f87171;
+    --red-dim:       rgba(248,113,113,0.12);
+    --green-dim:     rgba(34,211,160,0.12);
+    --text-primary:  #e2e8f0;
+    --text-secondary:#94a3b8;
+    --text-muted:    #475569;
+    --border:        rgba(255,255,255,0.07);
+    --border-accent: rgba(34,211,160,0.3);
+    --radius:        14px;
+    --radius-sm:     8px;
+    --radius-pill:   999px;
+    --shadow:        0 4px 24px rgba(0,0,0,0.5);
+  }
+
+  html, body {
+    height: 100%;
+    font-family: 'Cairo', sans-serif;
+    background: var(--bg-base);
+    color: var(--text-primary);
+    direction: rtl;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(34,211,160,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 110%, rgba(99,102,241,0.05) 0%, transparent 50%);
+  }
+
+  /* ── HEADER ─────────────────────────────────── */
+  .site-header {
+    width: 100%;
+    padding: 18px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+    background: rgba(8,15,30,0.7);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+  }
+
+  .brand-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.3px;
+  }
+
+  .header-stats {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .stat-chip {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 14px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--border);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    transition: all 0.2s;
+  }
+
+  .stat-chip.correct { color: var(--accent); border-color: var(--border-accent); background: var(--accent-glow); }
+  .stat-chip.wrong   { color: var(--red);   border-color: rgba(248,113,113,0.3); background: var(--red-dim); }
+
+  /* ── PROGRESS BAR ────────────────────────────── */
+  .progress-track {
+    width: 100%;
+    height: 3px;
+    background: var(--bg-surface);
+    position: sticky;
+    top: 57px;
+    z-index: 99;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent-dim), var(--accent));
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+    box-shadow: 0 0 10px var(--accent);
+  }
+
+  /* ── MAIN LAYOUT ─────────────────────────────── */
+  .page-body {
+    flex: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 20px 60px;
+  }
+
+  .quiz-container {
+    width: 100%;
+    max-width: 780px;
+  }
+
+  /* ── QUESTION CARD ───────────────────────────── */
+  .q-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 36px 40px;
+    box-shadow: var(--shadow);
+    animation: slideIn 0.35s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .q-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .section-badge {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: var(--radius-pill);
+    background: var(--accent-glow);
+    border: 1px solid var(--border-accent);
+    color: var(--accent);
+  }
+
+  .q-counter {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .q-text {
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.7;
+    margin-bottom: 28px;
+  }
+
+  /* ── OPTIONS ─────────────────────────────────── */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .opt-btn {
+    text-align: right;
+    padding: 14px 18px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg-surface);
+    cursor: pointer;
+    font-family: 'Cairo', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text-primary);
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .opt-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.02));
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .opt-btn:hover:not(:disabled) {
+    border-color: rgba(255,255,255,0.15);
+    background: var(--bg-hover);
+    transform: translateX(-2px);
+  }
+
+  .opt-btn:hover:not(:disabled)::before { opacity: 1; }
+
+  .opt-index {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--bg-hover);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+    color: var(--text-muted);
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .opt-btn.state-correct {
+    background: var(--green-dim);
+    border-color: var(--accent);
+    color: var(--accent);
+    animation: pop 0.3s ease;
+  }
+
+  .opt-btn.state-correct .opt-index {
+    background: var(--accent);
+    color: #000;
+    border-color: var(--accent);
+  }
+
+  .opt-btn.state-wrong {
+    background: var(--red-dim);
+    border-color: var(--red);
+    color: var(--red);
+    animation: shake 0.35s ease;
+  }
+
+  .opt-btn.state-wrong .opt-index {
+    background: var(--red);
+    color: #fff;
+    border-color: var(--red);
+  }
+
+  .opt-btn:disabled { cursor: default; }
+
+  @keyframes pop {
+    0%   { transform: scale(0.97); }
+    60%  { transform: scale(1.02); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes shake {
+    0%   { transform: translateX(0); }
+    20%  { transform: translateX(-6px); }
+    40%  { transform: translateX(6px); }
+    60%  { transform: translateX(-4px); }
+    80%  { transform: translateX(4px); }
+    100% { transform: translateX(0); }
+  }
+
+  /* ── TRUE / FALSE ────────────────────────────── */
+  .tf-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .tf-btn {
+    padding: 18px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg-surface);
+    cursor: pointer;
+    font-family: 'Cairo', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-primary);
+    text-align: center;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .tf-btn:hover:not(:disabled) {
+    background: var(--bg-hover);
+    border-color: rgba(255,255,255,0.15);
+    transform: translateY(-2px);
+  }
+
+  .tf-btn.state-correct {
+    background: var(--green-dim);
+    border-color: var(--accent);
+    color: var(--accent);
+    animation: pop 0.3s ease;
+  }
+
+  .tf-btn.state-wrong {
+    background: var(--red-dim);
+    border-color: var(--red);
+    color: var(--red);
+    animation: shake 0.35s ease;
+  }
+
+  .tf-btn:disabled { cursor: default; }
+
+  .tf-icon {
+    font-size: 18px;
+  }
+
+  /* ── FEEDBACK ────────────────────────────────── */
+  .feedback {
+    display: none;
+    padding: 14px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.7;
+    margin-bottom: 24px;
+    border: 1px solid;
+  }
+
+  .feedback.state-correct {
+    background: var(--green-dim);
+    border-color: var(--border-accent);
+    color: #6ee7b7;
+  }
+
+  .feedback.state-wrong {
+    background: var(--red-dim);
+    border-color: rgba(248,113,113,0.3);
+    color: #fca5a5;
+  }
+
+  .feedback-icon { font-weight: 800; margin-left: 6px; }
+
+  /* ── NAV ROW ─────────────────────────────────── */
+  .nav-row {
+    display: none;
+    justify-content: flex-end;
+  }
+
+  .nav-btn {
+    padding: 12px 28px;
+    border-radius: var(--radius-sm);
+    border: none;
+    background: var(--accent);
+    color: #000;
+    font-family: 'Cairo', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 0 20px rgba(34,211,160,0.2);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .nav-btn:hover {
+    background: #34ebb4;
+    transform: translateY(-1px);
+    box-shadow: 0 0 28px rgba(34,211,160,0.35);
+  }
+
+  /* ── RESULT CARD ─────────────────────────────── */
+  .result-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 56px 40px 48px;
+    box-shadow: var(--shadow);
+    text-align: center;
+    animation: slideIn 0.4s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .result-circle {
+    width: 130px; height: 130px;
+    border-radius: 50%;
+    border: 3px solid var(--border);
+    background: var(--bg-surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    margin: 0 auto 28px;
+    position: relative;
+  }
+
+  .result-circle::before {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    padding: 3px;
+    background: conic-gradient(var(--accent) var(--pct,0%), transparent 0%);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: destination-out;
+    mask-composite: exclude;
+  }
+
+  .result-pct {
+    font-size: 34px;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .result-pct-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .result-grade {
+    font-size: 24px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+
+  .result-sub {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-bottom: 36px;
+  }
+
+  .result-stats {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    margin-bottom: 36px;
+  }
+
+  .rs-item {
+    flex: 1;
+    padding: 20px 16px;
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .rs-item:last-child { border-left: none; }
+
+  .rs-value {
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  .rs-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .rs-correct .rs-value { color: var(--accent); }
+  .rs-wrong   .rs-value { color: var(--red); }
+
+  .restart-btn {
+    padding: 14px 40px;
+    border-radius: var(--radius-sm);
+    border: none;
+    background: var(--accent);
+    color: #000;
+    font-family: 'Cairo', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 0 24px rgba(34,211,160,0.25);
+  }
+
+  .restart-btn:hover {
+    background: #34ebb4;
+    transform: translateY(-2px);
+    box-shadow: 0 0 36px rgba(34,211,160,0.4);
+  }
+
+  /* ── FOOTER ──────────────────────────────────── */
+  .site-footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 12px;
+    color: var(--text-muted);
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── RESPONSIVE ──────────────────────────────── */
+  @media (max-width: 640px) {
+    .site-header { padding: 14px 20px; }
+    .q-card { padding: 24px 20px; }
+    .q-text { font-size: 16px; }
+    .tf-wrap { grid-template-columns: 1fr 1fr; }
+    .result-stats { flex-direction: column; }
+    .rs-item { border-left: none; border-bottom: 1px solid var(--border); }
+    .rs-item:last-child { border-bottom: none; }
+    .result-card { padding: 36px 20px 32px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="header-brand">
+    <div class="brand-dot"></div>
+    <span class="brand-name">اختبار شبكات الحاسب الآلي</span>
+  </div>
+  <div class="header-stats">
+    <div class="stat-chip" id="chip-q">السؤال 1 من 30</div>
+    <div class="stat-chip correct" id="chip-sc">✓ 0</div>
+    <div class="stat-chip wrong"   id="chip-wr">✗ 0</div>
+  </div>
+</header>
+
+<!-- PROGRESS -->
+<div class="progress-track">
+  <div class="progress-fill" id="prog" style="width:0%"></div>
+</div>
+
+<!-- MAIN -->
+<div class="page-body">
+  <div class="quiz-container">
+    <div id="quiz-area"></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="site-footer">اختبار شامل · شبكات الحاسب الآلي والمؤسسات التعليمية</footer>
+
+<script>
+const correctSound = new Audio("https://www.soundjay.com/buttons/sounds/button-3.mp3");
+const wrongSound   = new Audio("https://www.soundjay.com/buttons/sounds/button-10.mp3");
+
+const questions = [
+  {sec:"شبكات الحاسب الآلي", type:"mcq", q:"ما تعريف شبكات الحاسب الآلي؟", opts:["مجموعة برامج متصلة بالإنترنت","مجموعة أجهزة حاسوب وأجهزة ذكية مترابطة بهدف تبادل البيانات والموارد","نظام تشغيل موحد لعدة أجهزة","خدمة بريد إلكتروني مشتركة"], ans:1, exp:"شبكات الحاسب هي مجموعة من الأجهزة المترابطة سلكيًا أو لاسلكيًا لتبادل البيانات والموارد."},
+  {sec:"شبكات الحاسب الآلي", type:"mcq", q:"أيٌّ من التالي ليس تطبيقًا لشبكات الحاسب في التعليم؟", opts:["أنظمة إدارة التعلم","الفصول الافتراضية","الاختبارات الإلكترونية","طباعة الكتب الورقية"], ans:3, exp:"طباعة الكتب الورقية لا تعتمد على شبكات الحاسب، أما الباقي فهي تطبيقات مباشرة للشبكات في التعليم."},
+  {sec:"شبكات الحاسب الآلي", type:"tf", q:"تساعد شبكات الحاسب على تعزيز التعاون بين الطلاب وتقليل التكاليف.", ans:true, exp:"من أبرز مزايا شبكات الحاسب: تعزيز التعاون وتقليل التكاليف وتحسين جودة التعليم."},
+  {sec:"شبكات الحاسب الآلي", type:"mcq", q:"ما أبرز تطبيق للحوسبة السحابية في شبكات الحاسب؟", opts:["تخزين الملفات والوصول إليها من أي مكان","طباعة المستندات","تركيب كابلات الشبكة","توصيل الأجهزة بالكهرباء"], ans:0, exp:"الحوسبة السحابية تتيح تخزين الملفات والوصول إليها من أي مكان وزمان."},
+  {sec:"شبكات الحاسب الآلي", type:"tf", q:"من تحديات شبكات الحاسب أنها لا تحتاج إلى أي صيانة أو تحديث.", ans:false, exp:"من أبرز التحديات: تكاليف الصيانة والتحديث والحاجة إلى تدريب المستخدمين وبنية تحتية قوية."},
+  {sec:"البنية التحتية للشبكات", type:"mcq", q:"ما الفرق الرئيسي بين شبكة LAN وشبكة WAN؟", opts:["LAN للأجهزة اللاسلكية فقط","LAN تغطي منطقة محدودة كمبنى، وWAN تغطي مناطق جغرافية واسعة","WAN أسرع دائمًا من LAN","لا فرق بينهما"], ans:1, exp:"LAN (الشبكة المحلية) تغطي مبنى واحدًا أو عدة مبانٍ متجاورة، أما WAN فتربط مناطق جغرافية شاسعة."},
+  {sec:"البنية التحتية للشبكات", type:"mcq", q:"ما وظيفة جهاز Router؟", opts:["طباعة المستندات عبر الشبكة","ربط شبكتين مختلفتين وتوجيه البيانات بينهما","تخزين الملفات على الشبكة","إدارة كلمات المرور"], ans:1, exp:"الراوتر جهاز شبكي يربط شبكتين مختلفتين معًا ويوجه البيانات بينهما، وقد يبث إشارة لاسلكية."},
+  {sec:"البنية التحتية للشبكات", type:"tf", q:"شبكة MAN صممت لربط أجهزة داخل غرفة واحدة فقط.", ans:false, exp:"شبكة MAN (الإقليمية) تربط مدينة أو مدينتين متجاورتين، وهي أكبر من LAN وأصغر من WAN."},
+  {sec:"البنية التحتية للشبكات", type:"mcq", q:"ما بروتوكول IPv4؟", opts:["بروتوكول يتكون من 128 بت","بروتوكول يتكون من 32 بت مثل 192.168.1.1","بروتوكول لاسلكي فقط","نوع من الكابلات الضوئية"], ans:1, exp:"IPv4 يتكون من 32 بت، مثاله 192.168.1.1، أما IPv6 فيتكون من 128 بت وصُمِّم لحل مشكلة نفاذ العناوين."},
+  {sec:"البنية التحتية للشبكات", type:"mcq", q:"ما وظيفة بروتوكول TCP بالنسبة لبروتوكول IP؟", opts:["TCP يوجّه البيانات، وIP يضمن سلامتها","TCP يضمن سلامة البيانات وترتيبها، وIP يوجّهها إلى العنوان الصحيح","كلاهما يقوم بنفس العمل تمامًا","TCP خاص بالبريد الإلكتروني فقط"], ans:1, exp:"يعمل البروتوكولان معًا: TCP يقسّم البيانات ويضمن سلامتها وترتيبها، وIP يوجّه هذه البيانات عبر الشبكة."},
+  {sec:"البنية التحتية للشبكات", type:"tf", q:"جهاز Hub يميز بين الجهاز المرسل والجهاز المستقبل ويرسل البيانات للجهاز المحدد فقط.", ans:false, exp:"Hub يرسل البيانات لجميع الأجهزة المتصلة دون تمييز، وهذا يسبب تصادمًا وازدحامًا. وقد استُبدل في الغالب بالـ Switch."},
+  {sec:"البنية التحتية للشبكات", type:"mcq", q:"ما وظيفة بروتوكول DNS؟", opts:["تشفير البيانات أثناء النقل","تحويل أسماء المواقع إلى عناوين IP","إدارة البريد الإلكتروني","حماية الشبكة من الاختراق"], ans:1, exp:"DNS يحوّل أسماء المواقع مثل google.com إلى عنوان IP تتعرف عليه الأجهزة، مما يجعل التصفح أسهل."},
+  {sec:"البنية التحتية للشبكات", type:"tf", q:"الشبكات السلكية أقل تكلفةً في التأسيس مقارنةً بالشبكات اللاسلكية.", ans:false, exp:"الشبكات السلكية أعلى تكلفةً في التأسيس، لكنها أكثر أمانًا وسرعتها ثابتة وعالية مقارنةً باللاسلكية."},
+  {sec:"البنية التحتية للشبكات", type:"mcq", q:"ما الفرق بين Access Point والـ Router؟", opts:["لا فرق بينهما إطلاقًا","Router يربط شبكتين، وAccess Point يوسّع شبكة موجودة لاسلكيًا","Access Point يربط بين دولتين","Router لاسلكي فقط"], ans:1, exp:"Router يربط بين شبكتين مختلفتين، أما Access Point فيوسّع الشبكة الموجودة لاسلكيًا فقط."},
+  {sec:"البنية التحتية للشبكات", type:"mcq", q:"ما عنوان MAC؟", opts:["عنوان IP الخاص بكل موقع إلكتروني","عنوان فريد خاص بكرت الشبكة NIC يُعرَّف به الجهاز داخل الشبكة","اسم مستخدم الشبكة","رمز تشفير البيانات"], ans:1, exp:"لكل كرت شبكة (NIC) عنوان فريد يسمى MAC Address يُستخدم للتعرف على الجهاز داخل الشبكة."},
+  {sec:"إنترنت الأشياء", type:"mcq", q:"ما تعريف إنترنت الأشياء (IoT)؟", opts:["شبكة اجتماعية للتواصل","نظام يربط الأجهزة المادية بالإنترنت لجمع البيانات وتبادلها واتخاذ قرارات ذكية","برنامج لإدارة الملفات","جهاز توجيه متطور"], ans:1, exp:"IoT نظام يربط الأجهزة المادية المختلفة بالإنترنت بحيث تجمع البيانات وتتبادلها وتتخذ قرارات ذكية بشكل تلقائي."},
+  {sec:"إنترنت الأشياء", type:"tf", q:"من تطبيقات إنترنت الأشياء في التعليم: الفصول الذكية وأنظمة الحضور الذكية.", ans:true, exp:"الفصول الذكية وأنظمة الحضور الذكية والمكتبات الذكية وأنظمة الأمن والسلامة من أبرز تطبيقات IoT في التعليم."},
+  {sec:"إنترنت الأشياء", type:"mcq", q:"ما أبرز تحدي يواجه إنترنت الأشياء؟", opts:["سهولة التنفيذ ورخص التكلفة","ارتفاع تكاليف التنفيذ والحاجة إلى خبرات تقنية متقدمة","توفر الكوادر البشرية في كل مكان","سرعة الإنترنت الزائدة"], ans:1, exp:"من أبرز تحديات IoT: ارتفاع تكاليف التنفيذ، والحاجة إلى خبرات تقنية متقدمة، وحماية البيانات والخصوصية."},
+  {sec:"إنترنت الأشياء", type:"tf", q:"يساهم إنترنت الأشياء في تحسين كفاءة الإدارة التعليمية وتعزيز الأمان.", ans:true, exp:"IoT يُسهم في تحسين كفاءة الإدارة التعليمية وتعزيز الأمان وجمع بيانات المتعلمين وتحليلها."},
+  {sec:"التعلم عن بعد", type:"mcq", q:"ما تعريف التعلم عن بُعد؟", opts:["نظام تعليمي يعتمد على الإنترنت لتقديم المحتوى دون حضور فعلي داخل المؤسسة","نظام تعليمي يعتمد على الكتب الورقية فقط","طريقة للامتحانات التقليدية","حضور الطلاب يوميًا في القاعة"], ans:0, exp:"التعلم عن بعد نظام يعتمد على الإنترنت والتقنيات الرقمية لتقديم المحتوى التعليمي دون الحاجة للحضور الفعلي."},
+  {sec:"التعلم عن بعد", type:"tf", q:"من مزايا التعلم عن بعد أنه يتيح استمرارية التعليم في الأزمات.", ans:true, exp:"استمرارية التعليم في الأزمات من أبرز مزايا التعلم عن بعد، إلى جانب توفير الوقت والجهد وخفض التكاليف."},
+  {sec:"التعلم عن بعد", type:"mcq", q:"ما أبرز تحديات التعلم عن بُعد؟", opts:["توفر الأجهزة الحديثة وقوة الإنترنت","ضعف الإنترنت وقلة التفاعل الاجتماعي","سهولة التقييم العملي","انخفاض التكاليف"], ans:1, exp:"من أبرز تحديات التعلم عن بعد: ضعف الإنترنت، وقلة التفاعل الاجتماعي، وصعوبة تقييم بعض المهارات العملية."},
+  {sec:"الأنظمة الهجينة", type:"mcq", q:"ما تعريف الأنظمة الهجينة في التعليم؟", opts:["نماذج تعليمية تجمع التعليم التقليدي داخل الفصول والتعليم الإلكتروني عبر الإنترنت","نظام تعليمي إلكتروني بالكامل","نظام تعليمي تقليدي بالكامل","نظام يعتمد على الكتب الورقية فقط"], ans:0, exp:"الأنظمة الهجينة تجمع بين التعليم التقليدي داخل الفصول والتعليم الإلكتروني، مما يوفر توازنًا مثاليًا."},
+  {sec:"الأنظمة الهجينة", type:"tf", q:"من تحديات الأنظمة الهجينة: الحاجة إلى تخطيط دقيق وتدريب المعلمين.", ans:true, exp:"من أبرز تحديات الأنظمة الهجينة: الحاجة إلى تخطيط دقيق، وتدريب المعلمين، وتوفير البنية التحتية، وتحقيق العدالة الرقمية."},
+  {sec:"المعامل الذكية", type:"mcq", q:"ما مفهوم المعمل الذكي؟", opts:["غرفة دراسة عادية بدون أجهزة","بيئة تعليمية مزودة بتقنيات حديثة تتيح إجراء التجارب والمحاكاة بأجهزة رقمية متقدمة","مخزن للكتب والمراجع","قاعة اجتماعات إدارية"], ans:1, exp:"المعمل الذكي بيئة تعليمية مزودة بتقنيات حديثة تتيح للطلاب إجراء التجارب والمحاكاة باستخدام أجهزة رقمية متقدمة مع الاتصال بالإنترنت."},
+  {sec:"المعامل الذكية", type:"tf", q:"من فوائد المعامل الذكية: تقليل المخاطر الناتجة عن المواد الإشعاعية.", ans:true, exp:"تقليل المخاطر من المواد الإشعاعية من فوائد المعامل الذكية، إلى جانب دعم التعلم الذاتي وتنمية التفكير النقدي."},
+  {sec:"المعامل الذكية", type:"mcq", q:"ما أول خطوة في تصميم معمل ذكي؟", opts:["شراء الأجهزة فورًا","تحديد الهدف التعليمي من المعمل","تعيين المعلمين","إعداد الامتحانات"], ans:1, exp:"أول خطوة في تصميم المعمل الذكي هي تحديد الهدف التعليمي، ثم دراسة عدد الطلاب والمساحة، ثم اختيار الأجهزة والبرمجيات."},
+  {sec:"أمن المعلومات", type:"mcq", q:"ما العناصر الثلاثة لنموذج CIA في أمن المعلومات؟", opts:["السرية والسلامة والتوافرية","السرعة والتحكم والاتصال","الأمان والتوافر والتكلفة","التشفير والجدار الناري ومضاد الفيروسات"], ans:0, exp:"نموذج CIA يتكون من: السرية (Confidentiality)، والسلامة (Integrity)، والتوافرية (Availability)."},
+  {sec:"أمن المعلومات", type:"tf", q:"هجمات التصيد الإلكتروني (Phishing) تهدف إلى سرقة بيانات الدخول عبر رسائل بريد مزيفة.", ans:true, exp:"Phishing هجوم يعتمد على إرسال رسائل بريد إلكتروني مزيفة تبدو شرعية بهدف سرقة بيانات الدخول وكلمات المرور."},
+  {sec:"أمن المعلومات", type:"mcq", q:"ما وظيفة المصادقة الثنائية في حماية المعلومات؟", opts:["نسخ البيانات احتياطيًا","تعزيز حماية الحسابات بطبقة أمان إضافية","كشف البرامج الضارة","منع الدخول غير المصرح عبر الجدار الناري"], ans:1, exp:"المصادقة الثنائية تضيف طبقة أمان إضافية لحماية الحسابات، فلا يكفي كلمة المرور وحدها للدخول."},
+];
+
+const LABELS = ['أ','ب','ج','د'];
+let cur = 0, score = 0, wrong = 0, answered = false;
+
+function updateHeader() {
+  document.getElementById('chip-q').textContent  = `السؤال ${cur+1} من ${questions.length}`;
+  document.getElementById('chip-sc').textContent = `✓ ${score}`;
+  document.getElementById('chip-wr').textContent = `✗ ${wrong}`;
+  document.getElementById('prog').style.width = ((cur / questions.length) * 100) + '%';
+}
+
+function render() {
+  const q = questions[cur];
+  answered = false;
+  updateHeader();
+
+  const isLast = cur === questions.length - 1;
+  const nextLabel = isLast ? 'عرض النتيجة' : 'السؤال التالي ←';
+
+  let opts = '';
+  if (q.type === 'mcq') {
+    opts = `<div class="options">` +
+      q.opts.map((o, i) =>
+        `<button class="opt-btn" id="opt${i}" onclick="pick(${i})">
+          <span class="opt-index">${LABELS[i]}</span>
+          <span>${o}</span>
+        </button>`
+      ).join('') +
+      `</div>`;
+  } else {
+    opts = `<div class="tf-wrap">
+      <button class="tf-btn" id="tftrue"  onclick="pickTF(true)"><span class="tf-icon">✓</span> صحيح</button>
+      <button class="tf-btn" id="tffalse" onclick="pickTF(false)"><span class="tf-icon">✗</span> خطأ</button>
+    </div>`;
+  }
+
+  document.getElementById('quiz-area').innerHTML = `
+    <div class="q-card">
+      <div class="q-meta">
+        <span class="section-badge">${q.sec}</span>
+        <span class="q-counter">السؤال ${cur+1} / ${questions.length}</span>
+      </div>
+      <div class="q-text">${q.q}</div>
+      ${opts}
+      <div class="feedback" id="feedback"></div>
+      <div class="nav-row" id="nav">
+        <button class="nav-btn" onclick="next()">${nextLabel}</button>
+      </div>
+    </div>`;
+}
+
+function showFeedback(correct) {
+  (correct ? correctSound : wrongSound).play().catch(()=>{});
+  const q  = questions[cur];
+  const fb = document.getElementById('feedback');
+  fb.className = `feedback state-${correct ? 'correct' : 'wrong'}`;
+  fb.innerHTML = `<span class="feedback-icon">${correct ? '✓' : '✗'}</span>${correct ? 'إجابة صحيحة! ' : 'إجابة خاطئة. '}${q.exp}`;
+  fb.style.display = 'block';
+  document.getElementById('nav').style.display = 'flex';
+  if (correct) score++; else wrong++;
+  updateHeader();
+  answered = true;
+}
+
+function pick(i) {
+  if (answered) return;
+  const q = questions[cur];
+  document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+  document.getElementById(`opt${i}`).classList.add(i === q.ans ? 'state-correct' : 'state-wrong');
+  if (i !== q.ans) document.getElementById(`opt${q.ans}`).classList.add('state-correct');
+  showFeedback(i === q.ans);
+}
+
+function pickTF(val) {
+  if (answered) return;
+  const q = questions[cur];
+  document.getElementById('tftrue').disabled  = true;
+  document.getElementById('tffalse').disabled = true;
+  const correct = val === q.ans;
+  document.getElementById(val ? 'tftrue' : 'tffalse').classList.add(correct ? 'state-correct' : 'state-wrong');
+  if (!correct) document.getElementById(q.ans ? 'tftrue' : 'tffalse').classList.add('state-correct');
+  showFeedback(correct);
+}
+
+function next() {
+  cur++;
+  if (cur >= questions.length) { showResult(); return; }
+  render();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function showResult() {
+  const pct = Math.round((score / questions.length) * 100);
+  document.getElementById('prog').style.width = '100%';
+  updateHeader();
+
+  let grade, gcolor;
+  if      (pct >= 90) { grade = 'ممتاز 🏆';         gcolor = '#22d3a0'; }
+  else if (pct >= 75) { grade = 'جيد جدًا ✨';        gcolor = '#34d399'; }
+  else if (pct >= 60) { grade = 'جيد 👍';            gcolor = '#fbbf24'; }
+  else                { grade = 'يحتاج مراجعة 📚';   gcolor = '#f87171'; }
+
+  document.getElementById('quiz-area').innerHTML = `
+    <div class="result-card">
+      <div class="result-circle" style="--pct:${pct * 3.6}deg">
+        <div class="result-pct">${pct}%</div>
+        <div class="result-pct-label">النتيجة</div>
+      </div>
+      <div class="result-grade" style="color:${gcolor}">${grade}</div>
+      <div class="result-sub">أكملت جميع الأسئلة بنجاح</div>
+      <div class="result-stats">
+        <div class="rs-item rs-correct">
+          <div class="rs-value">${score}</div>
+          <div class="rs-label">إجابات صحيحة</div>
+        </div>
+        <div class="rs-item rs-wrong">
+          <div class="rs-value">${wrong}</div>
+          <div class="rs-label">إجابات خاطئة</div>
+        </div>
+        <div class="rs-item">
+          <div class="rs-value">${questions.length}</div>
+          <div class="rs-label">إجمالي الأسئلة</div>
+        </div>
+      </div>
+      <button class="restart-btn" onclick="restart()">إعادة الاختبار</button>
+    </div>`;
+}
+
+function restart() {
+  cur = 0; score = 0; wrong = 0;
+  render();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+render();
+</script>
+</body>
+</html>
